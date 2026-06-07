@@ -4,6 +4,9 @@ A governed parallel sub-agent harness. The orchestrator (control plane) decides;
 the model (data plane) proposes. Every sub-agent spawn, every tool call, and
 every model route passes one Cedar policy file before it runs.
 
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/ca5e0b61-7248-4bb4-86b2-b6296625241c" />
+
+
 ## What is real, and what is scripted
 
 Real: the Cedar engine (`cedarpy`), the asyncio fan-out, git-worktree workspace
@@ -11,6 +14,9 @@ isolation, the policy-first router, the KV-cache prefix hashing, the budget
 counter, and the audit log. Scripted (the data-plane stand-in): the model
 output, in `demo.py:SCRIPT`. The boundary is deliberate, so the demo is
 deterministic and offline while every governing decision is genuinely enforced.
+
+<img width="1456" height="1826" alt="image" src="https://github.com/user-attachments/assets/ea1afaa7-c687-4240-b3fc-7cf0fb2a5942" />
+
 
 ## Layout
 
