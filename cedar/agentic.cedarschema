@@ -1,0 +1,84 @@
+// agentic.cedarschema
+// Every principal, action, and resource in the Pi agentic system is typed.
+// The typing is what lets the validator reject a malformed authorization
+// request at the hook and lets the symcc analyser prove the policy set is
+// not overly permissive before it ships. Three actions gate the three
+// decisions the model keeps trying to make for itself: spawning a parallel
+// sub-agent, calling a tool, and routing an inference request to a model.
+
+// --- Principals ---
+
+entity User {
+  sub: String,
+  tenant: String,
+  roles: Set<String>,
+};
+
+// An Agent acts on behalf of a User (the `in [User]` membership), so a
+// delegation check is `principal in context.user` at policy time.
+entity Agent in [User] = {
+  agent_id: String,
+  tenant: String,
+  delegated_for: String,
+};
+
+// --- Resources ---
+
+entity Subagent = {
+  role: String,
+  tenant: String,
+};
+
+entity Tool = {
+  name: String,
+  tenant: String,
+  destructive: Bool,
+};
+
+entity Model = {
+  name: String,
+  provider: String,
+  residency: String,
+  zdr: Bool,
+};
+
+// --- Actions ---
+
+// Guards the parallel fan-out. depth and fanout are the bounds MiHoYo's
+// overnight run never had; budget_remaining_usd halts the loop when spent.
+action SpawnSubagent appliesTo {
+  principal: [Agent],
+  resource: [Subagent],
+  context: {
+    depth: Long,
+    fanout: Long,
+    tenant: String,
+    budget_remaining_cents: Long,
+  },
+};
+
+// Guards every tool call inside a sub-agent. Same seam as Part 2's
+// pre-tool hook, one layer down inside the fan-out.
+action CallTool appliesTo {
+  principal: [Agent],
+  resource: [Tool],
+  context: {
+    tenant: String,
+    user_roles: Set<String>,
+    business_hours: Bool,
+    amount_usd: Long,
+  },
+};
+
+// Guards the routing endpoint. The literature routes on cost and quality;
+// this action adds the constraint the literature does not cover, data
+// residency and zero-data-retention, as a hard policy gate.
+action RouteInference appliesTo {
+  principal: [Agent],
+  resource: [Model],
+  context: {
+    tenant: String,
+    data_residency: String,
+    requires_zdr: Bool,
+  },
+};

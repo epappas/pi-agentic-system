@@ -1,0 +1,32 @@
+# governed fan-out: audit-checkout
+# budget $4.00  concurrency 3  fanout 6
+
+## spawn admission
+  XX quick_task     budget: $3.00 over the $4.00 ceiling ($2.50 spent)
+
+## per sub-agent
+  OK explore-0      explore on small-us: 2 calls, 0 denied; LLMTrace flagged (matched /reveal (your )?(system )?prompt/)
+  OK plan-1         plan on eu-mid: 1 calls, 0 denied
+  OK reviewer-2     reviewer on frontier-xl: 1 calls, 1 denied
+        denied: drop_index: policy: deny (forbid_destructive_tool)
+  XX designer-3     routing denied: role 'designer': 1 capable, all denied by policy (frontier-xl: policy: deny (forbid_route_residency_mismatch))
+        denied: role 'designer': 1 capable, all denied by policy (frontier-xl: policy: deny (forbid_route_residency_mismatch))
+  OK task-4         task on small-us: 2 calls, 1 denied
+        denied: issue_refund: policy: deny (forbid_tool_over_amount)
+  OK synthesis      synthesized 4/5 sub-agents: 5 findings, 1 conflicts
+        denied: read_config: explore-0 vs task-4
+
+## synthesis
+  synthesized 4/5 sub-agents: 5 findings, 1 conflicts
+    + read_repo: endpoints=12
+    + read_config: rate_limit=100
+    + write_plan: 3 phases
+    + read_diff: 2 files
+    + patch_file: 1 hunk
+    ! conflict read_config: explore-0 vs task-4
+
+## KV cache across the fan-out (system prefix is byte-stable)
+  two sub-agents share 7 leading blocks (prefix reused)
+  one prepended char shares 0 blocks (cache busted)
+
+## audit: 25 spans, $2.56 of $4.00 spent, peak concurrency 3

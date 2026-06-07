@@ -1,0 +1,18 @@
+{
+  "name": "@writeups/pi-agentic-cedar-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pi extension that gates tool_call and inference routing through the same agentic.cedar policy the Python engine uses.",
+  "scripts": {
+    "test": "tsx src/driver.ts"
+  },
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "4.11.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.10.0"
+  }
+}

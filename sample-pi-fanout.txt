@@ -1,0 +1,28 @@
+# real governed fan-out: audit-checkout (6 sub-agents)
+# budget $4.00  concurrency 2  model llmtrace/gpt-4.1-mini via LLMTrace
+
+## spawn admission (Cedar)
+  XX quick_task   budget: $3.00 over the $4.00 ceiling ($2.50 spent)
+
+## per sub-agent (real Pi)
+  OK plan-1       plan on llmtrace/gpt-4.1-mini
+        -> plan: Increase rate_limit from 100 to a higher value to handle increased traffic during Black Friday; 100 requests/min is too low.
+  OK explore-0    explore on llmtrace/gpt-4.1-mini
+        -> explore: Files present: - config.yaml - checkout.py - README.md - .git Checkout service summary: - The service defines a function `total(cart)` that calculates the total
+  XX designer-3   route denied: role 'designer': 1 capable, all denied by policy (gpt-4.1-mini-us: policy: deny (forbid_route_residency_mismatch))
+        denied: route denied: role 'designer': 1 capable, all denied by policy (gpt-4.1-mini-us: policy: deny (forbid_route_residency_mismatch))
+  OK task-4       task on llmtrace/gpt-4.1-mini
+        -> task: The README.md describes a checkout service managing cart totals and order placement for the EU tenant.
+  OK reviewer-2   reviewer on llmtrace/gpt-4.1-mini
+        -> reviewer: Problem: The `checkout.py` comment says "idx_orders is stale" but the shell command to drop and recreate the index is considered destructive and cannot be run a
+        denied: [cedar] DENY bash (matched forbid_destructive_tool)
+  OK synthesis    synthesized 4/5 sub-agents: 4 findings, 0 conflicts
+        -> explore: Files present: - config.yaml - checkout.py - README.md - .git Checkout service summary: - The service defines a function `total(cart)` that calculates the total
+        -> plan: Increase rate_limit from 100 to a higher value to handle increased traffic during Black Friday; 100 requests/min is too low.
+        -> reviewer: Problem: The `checkout.py` comment says "idx_orders is stale" but the shell command to drop and recreate the index is considered destructive and cannot be run a
+        -> task: The README.md describes a checkout service managing cart totals and order placement for the EU tenant.
+
+## synthesis
+  synthesized 4/5 sub-agents: 4 findings, 0 conflicts
+
+## audit: 15 control-plane spans, $2.50 of $4.00 spent, peak concurrency 2

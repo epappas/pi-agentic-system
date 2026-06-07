@@ -1,0 +1,25 @@
+# Pi model registry: route every sub-agent's inference through the LLMTrace
+# proxy. Pi sends Authorization: Bearer $OPENAI_API_KEY to baseUrl; LLMTrace
+# inspects (ensemble + per-agent budget + metrics), records the trace, and
+# forwards to OpenAI. The key lives only in LLMTrace's .env / the process env;
+# it never appears in this file.
+providers:
+  llmtrace:
+    baseUrl: http://127.0.0.1:8458/v1
+    apiKey: OPENAI_API_KEY        # env var NAME, not the value
+    api: openai-completions
+    authHeader: true
+    auth: apiKey
+    models:
+      - id: gpt-4.1-mini
+        name: gpt-4.1-mini (via LLMTrace)
+        api: openai-completions
+        reasoning: false
+        input: [text]
+        cost:
+          input: 0.40
+          output: 1.60
+          cacheRead: 0.10
+          cacheWrite: 0.50
+        contextWindow: 1000000
+        maxTokens: 16384

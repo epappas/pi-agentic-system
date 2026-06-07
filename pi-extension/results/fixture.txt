@@ -1,0 +1,13 @@
+# agentic.cedar fixture run — Pi extension
+# @cedar-policy/cedar-wasm = 4.11.0
+# one policy file, three actions: CallTool, RouteInference, SpawnSubagent
+
+{"case":"tool-permit","surface":"tool_call","tool":"read_repo","decision":"allow","reason":null}
+{"case":"tool-destructive","surface":"tool_call","tool":"drop_index","decision":"deny","reason":"cedar-hook: deny (matched forbid_destructive_tool)"}
+{"case":"tool-over-amount","surface":"tool_call","tool":"issue_refund","decision":"deny","reason":"cedar-hook: deny (matched forbid_tool_over_amount)"}
+{"case":"route-allow","surface":"route","role":"plan","decision":"allow","model":"eu-mid","reason":"scored eu-mid (cost 1.5/Mtok, 450ms)"}
+{"case":"route-deny","surface":"route","role":"designer","decision":"deny","model":null,"reason":"role 'designer': 1 capable, all denied by policy (frontier-xl: policy: deny (forbid_route_residency_mismatch))"}
+{"case":"spawn-allow","surface":"spawn","decision":"allow","reason":null}
+{"case":"spawn-deny","surface":"spawn","decision":"deny","reason":"cedar: deny (matched forbid_spawn_too_deep)"}
+
+# summary: 7 fixtures, 3 allow, 4 deny

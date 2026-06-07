@@ -1,0 +1,24 @@
+# Secrets — never commit. Provide provider keys via one of these, never in chat.
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+credentials.*
+.omp/
+
+# LLMTrace runtime scratch (config is kept; runtime overlay + local db are not)
+llmtrace/config.runtime.yaml
+llmtrace/*.db
+
+# Local build/runtime artifacts
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+*.pyc
+
+# Pi runtime install (keep package.json + agent/models.yml only)
+pi-runtime/node_modules/
+pi-runtime/package-lock.json
